@@ -20,6 +20,7 @@ public class BackgroundAlertsPlugin extends Plugin {
   public void configureAlerts(PluginCall call) {
     boolean news = call.getBoolean("news", false);
     boolean videos = call.getBoolean("videos", false);
+    boolean nuclear = call.getBoolean("nuclear", false);
     Context context = getContext();
     SharedPreferences prefs = context.getSharedPreferences("worldwatch-alerts", Context.MODE_PRIVATE);
     JSONArray selected = call.getData().optJSONArray("countries");
@@ -32,7 +33,7 @@ public class BackgroundAlertsPlugin extends Plugin {
     }
     prefs.edit().putBoolean("news", news).putBoolean("videos", videos).putStringSet("followed-countries", followed).apply();
     WorkManager manager = WorkManager.getInstance(context);
-    if (!news && !videos) {
+    if (!news && !videos && !nuclear) {
       manager.cancelUniqueWork("worldwatch-background-alerts");
     } else {
       Constraints constraints = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
