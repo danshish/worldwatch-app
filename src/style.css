@@ -145,3 +145,45 @@ nav button.on{border-bottom:3px solid var(--ww-cyan);font-weight:800}
 .premium-setup{margin:20px 0;padding:18px;border:1px solid #2d465b;border-radius:12px;background:#101b29}
 .premium-setup h3{margin:0 0 8px}.premium-setup p{font-size:12px;line-height:1.7;color:#9fb0c1}
 @media(max-width:390px){.country-intel-stats{gap:5px}.country-intel-stats>div{padding:9px 7px}.country-intel-stats b{font-size:9px}.premium-row{grid-template-columns:minmax(0,1fr) 42px 70px;padding:11px 8px;font-size:10px}}
+
+
+/* WORLDWATCH 2026 — high-impact intelligence command-centre finish */
+:root{--ww-electric:#45e7f4;--ww-violet:#8c7bff;--ww-hot:#ff526f;--ww-glass:rgba(13,25,40,.78)}
+body{background:radial-gradient(ellipse at 8% 8%,rgba(34,103,135,.24),transparent 34%),radial-gradient(ellipse at 94% 20%,rgba(104,69,160,.16),transparent 30%),linear-gradient(180deg,#060b13,#0a1421 52%,#070d16)}
+header{background:rgba(5,11,19,.88);border-bottom-color:rgba(69,231,244,.22);box-shadow:0 8px 34px #0007}
+.logo{border:1px solid #45e7f4;box-shadow:0 0 0 3px #45e7f410,0 0 24px #45e7f455}
+.brand b{background:linear-gradient(90deg,#fff 10%,#9af7ff 65%,#a99aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.status{border-color:#26717b;background:linear-gradient(110deg,#102d38,#17243a);box-shadow:inset 0 0 14px #45e7f414}
+.status:before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 1px 0;border-radius:50%;background:#50e5a8;box-shadow:0 0 9px #50e5a8;animation:ww-pulse 1.8s infinite}
+.hero{position:relative;padding:42px 0 48px}
+.hero:after{content:"";display:block;width:min(440px,88%);height:1px;margin-top:28px;background:linear-gradient(90deg,var(--ww-electric),rgba(140,123,255,.5),transparent);box-shadow:0 0 14px #45e7f455}
+.hero h1{font-size:clamp(42px,8vw,76px);text-shadow:0 5px 35px #45e7f422}
+.hero em{background:linear-gradient(90deg,#45e7f4,#a2a0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero small,.heading small,article small{color:#6de8f2}
+.grid{gap:14px}
+.grid article,.news,.notice,.video-card,.country-card,.country-profile,.watchlist-panel,.region-tile,.notification-settings{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(20,39,59,.94),rgba(9,20,34,.98));border-color:rgba(89,160,188,.28);box-shadow:0 12px 32px #0005,inset 0 1px 0 #ffffff09}
+.grid article:before,.news:before,.country-card:before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:linear-gradient(90deg,transparent,#56dce9a8,transparent);opacity:.65}
+.grid article:hover,.news:hover,.country-card:hover{border-color:#45bfcf;box-shadow:0 16px 38px #0007,0 0 22px #45e7f414;transform:translateY(-3px)}
+.grid h3,.news h3,.country-card h3{color:#f4faff}
+.primary{background:linear-gradient(110deg,#f04d69,#b83b87 55%,#695ce2);border:1px solid #ff7d9b;box-shadow:0 7px 24px #dc3c7040, inset 0 1px 0 #ffffff35}
+.secondary{background:linear-gradient(110deg,#172e43,#1b2540);border-color:#3c7189;box-shadow:inset 0 1px 0 #ffffff0d}
+.primary:hover,.secondary:hover{filter:brightness(1.18);box-shadow:0 0 20px #45e7f422}
+#map{border:1px solid #45b9ce;box-shadow:0 14px 38px #0008,0 0 22px #45e7f414}
+nav{background:rgba(5,12,21,.94);border-top:1px solid #2a5264;box-shadow:0 -12px 36px #0008}
+nav button.on{color:#72f3ff;text-shadow:0 0 14px #45e7f4aa;border-image:linear-gradient(90deg,#45e7f4,#9d8cff) 1}
+.breaking-panel,.emergency-feature{background:radial-gradient(ellipse at 100% 0,#70263e55,transparent 45%),linear-gradient(110deg,#321724,#151f32 72%);border-color:#a84967;box-shadow:0 12px 34px #0007,0 0 24px #ff526f14}
+.breaking-panel{border-left-color:#ff526f}
+.emergency-feature{border-left-color:#ff526f}
+.severity.high{box-shadow:0 0 14px #ff526f2e}
+.region-tile.selected,.region-tile:focus{border-color:#45e7f4;box-shadow:0 0 0 1px #45e7f4,0 0 22px #45e7f42a}
+.region-tile strong{color:#75f0f7;text-shadow:0 0 16px #45e7f455}
+.country-profile,.watchlist-panel{border-color:#3b9ba8;box-shadow:0 14px 38px #0006,0 0 22px #45e7f40d}
+.notification-settings{border-color:#4d657f}
+.alert-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.alert-tools button{margin:0;flex:1 1 180px}
+#test-alert{border-color:#2c9f87;color:#9fffe0;background:linear-gradient(110deg,#12372f,#172c39)}
+#check-alerts{border-color:#3d84a2;color:#9beaff}
+#alert-status{padding:10px 12px;border:1px solid #35546a;border-radius:9px;background:#0a1725;color:#b9dce8}
+@keyframes ww-pulse{0%,100%{opacity:1;box-shadow:0 0 9px #50e5a8}50%{opacity:.45;box-shadow:0 0 2px #50e5a8}}
+@media(prefers-reduced-motion:no-preference){.logo{animation:ww-logo-glow 4s ease-in-out infinite alternate}.hero em{background-size:180% 100%;animation:ww-gradient 7s ease infinite}@keyframes ww-logo-glow{from{box-shadow:0 0 0 3px #45e7f410,0 0 14px #45e7f433}to{box-shadow:0 0 0 4px #45e7f41c,0 0 28px #45e7f477}}@keyframes ww-gradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}}
+@media(prefers-reduced-motion:reduce){.status:before,.logo,.hero em{animation:none!important}}
