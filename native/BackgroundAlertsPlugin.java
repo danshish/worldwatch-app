@@ -31,7 +31,7 @@ public class BackgroundAlertsPlugin extends Plugin {
         if (!country.isEmpty()) followed.add(country);
       }
     }
-    prefs.edit().putBoolean("news", news).putBoolean("videos", videos).putStringSet("followed-countries", followed).apply();
+    prefs.edit().putBoolean("news", news).putBoolean("videos", videos).putBoolean("nuclear", nuclear).putStringSet("followed-countries", followed).apply();
     WorkManager manager = WorkManager.getInstance(context);
     if (!news && !videos && !nuclear) {
       manager.cancelUniqueWork("worldwatch-background-alerts");
