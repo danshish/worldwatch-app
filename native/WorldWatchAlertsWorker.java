@@ -45,6 +45,7 @@ public class WorldWatchAlertsWorker extends Worker {
     try {
       if (prefs.getBoolean("news", false)) checkNews(context, prefs);
       if (prefs.getBoolean("videos", false)) checkVideos(context, prefs);
+      if (prefs.getBoolean("nuclear", false)) checkNuclearReports(context, prefs);
       return Result.success();
     } catch (Exception e) { return Result.retry(); }
   }
@@ -79,6 +80,25 @@ public class WorldWatchAlertsWorker extends Worker {
       }
     }
     notifyFresh(c, p, "news", ids, titles, 7101, "WORLDWATCH · New intelligence");
+  }
+
+
+  private void checkNuclearReports(Context c, SharedPreferences p) throws Exception {
+    List<String> ids = new ArrayList<>(); List<String> titles = new ArrayList<>();
+    Pattern nuclear = Pattern.compile("(?i)\\b(nuclear(?:[- ]armed)?|atomic|ICBM|intercontinental ballistic)\\b");
+    Pattern missile = Pattern.compile("(?i)\\b(missile|ballistic|ICBM)\\b");
+    Pattern launch = Pattern.compile("(?i)\\b(launch(?:es|ed|ing)?|fired|fires|firing|test(?:s|ed|ing)?)\\b");
+    for (String[] feed : NEWS) {
+      String xml = fetch(feed[1]);
+      Matcher m = Pattern.compile("(?is)<item\\b.*?</item>").matcher(xml);
+      while (m.find()) {
+        String item = m.group(); String title = tag(item, "title"); String link = tag(item, "link");
+        if (!title.isEmpty() && !link.isEmpty() && nuclear.matcher(title).find() && missile.matcher(title).find() && launch.matcher(title).find()) {
+          ids.add(link); titles.add(title);
+        }
+      }
+    }
+    notifyFresh(c, p, "nuclear", ids, titles, 7103, "WORLDWATCH · Nuclear missile report");
   }
 
   private void checkVideos(Context c, SharedPreferences p) throws Exception {
