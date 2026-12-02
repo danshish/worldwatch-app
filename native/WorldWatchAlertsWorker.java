@@ -42,12 +42,17 @@ public class WorldWatchAlertsWorker extends Worker {
   @NonNull @Override public Result doWork() {
     Context context = getApplicationContext();
     SharedPreferences prefs = context.getSharedPreferences("worldwatch-alerts", Context.MODE_PRIVATE);
-    try {
-      if (prefs.getBoolean("news", false)) checkNews(context, prefs);
-      if (prefs.getBoolean("videos", false)) checkVideos(context, prefs);
-      if (prefs.getBoolean("nuclear", false)) checkNuclearReports(context, prefs);
-      return Result.success();
-    } catch (Exception e) { return Result.retry(); }
+    boolean failed = false;
+    if (prefs.getBoolean("news", false)) {
+      try { checkNews(context, prefs); } catch (Exception e) { failed = true; }
+    }
+    if (prefs.getBoolean("videos", false)) {
+      try { checkVideos(context, prefs); } catch (Exception e) { failed = true; }
+    }
+    if (prefs.getBoolean("nuclear", false)) {
+      try { checkNuclearReports(context, prefs); } catch (Exception e) { failed = true; }
+    }
+    return failed ? Result.retry() : Result.success();
   }
 
 
