@@ -83,6 +83,8 @@ jobs:
           mkdir -p android/app/src/main/java/com/worldwatch/app
           cp native/BackgroundAlertsPlugin.java android/app/src/main/java/com/worldwatch/app/
           cp native/WorldWatchAlertsWorker.java android/app/src/main/java/com/worldwatch/app/
+          cp native/BroadcastViewerPlugin.java android/app/src/main/java/com/worldwatch/app/
+          cp native/BroadcastViewerActivity.java android/app/src/main/java/com/worldwatch/app/
           cat > android/app/src/main/java/com/worldwatch/app/MainActivity.java <<'EOF'
           package com.worldwatch.app;
           import android.os.Bundle;
@@ -91,6 +93,7 @@ jobs:
             @Override
             public void onCreate(Bundle savedInstanceState) {
               registerPlugin(BackgroundAlertsPlugin.class);
+              registerPlugin(BroadcastViewerPlugin.class);
               super.onCreate(savedInstanceState);
             }
           }
@@ -104,6 +107,7 @@ jobs:
           manifest=Path('android/app/src/main/AndroidManifest.xml')
           text=manifest.read_text()
           text=text.replace('<application', '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' + chr(10) + '    <application', 1)
+          text=text.replace('</application>', '<activity android:name=".BroadcastViewerActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />' + chr(10) + '    </application>', 1)
           manifest.write_text(text)
           PY
       - name: Apply WORLDWATCH Android launcher icon
