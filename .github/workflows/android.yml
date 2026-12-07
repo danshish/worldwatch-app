@@ -27,7 +27,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: worldwatch-android-debug-signing-key-v1
+          key: worldwatch-android-debug-signing-key-v2
       - name: Verify restored Android signing key
         run: |
           test -f ~/.android/debug.keystore
@@ -41,6 +41,10 @@ jobs:
           from pathlib import Path
           p = Path('android/app/build.gradle')
           s = p.read_text()
+          app_id_pattern = r'applicationId\\s+"com\\.worldwatch\\.app"'
+          s, app_id_count = re.subn(app_id_pattern, 'applicationId "com.worldwatch.app.v2"', s, count=1)
+          if app_id_count != 1:
+              raise SystemExit('Could not find the original applicationId to create the side-by-side V2 app')
           marker = '    signingConfigs {'
           block = '''    signingConfigs {
                   debug {
