@@ -183,7 +183,14 @@ async function loadVideos(){
   const b=document.querySelector('#refresh-videos');if(b){b.disabled=false;b.textContent='↻ REFRESH VIDEOS'}
  }
 }
-render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+function launchScreen(){
+ const started=Date.now(),duration=2800;
+ app.innerHTML='<section class="ww-splash" role="status" aria-label="WORLDWATCH starting"><div class="ww-splash-stars"></div><div class="ww-splash-top"><span class="ww-splash-mark">WW</span><span>GLOBAL SITUATION AWARENESS</span></div><div class="ww-splash-core"><div class="ww-orbit ww-orbit-one"></div><div class="ww-orbit ww-orbit-two"></div><div class="ww-orbit ww-orbit-three"></div><div class="ww-sweep"></div><div class="ww-globe"><svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="67"/><ellipse cx="90" cy="90" rx="31" ry="67"/><ellipse cx="90" cy="90" rx="58" ry="67"/><path d="M24 90h132M34 58h112M34 122h112M90 23v134"/><path class="ww-land" d="M48 51l17-13 18 5 7 13-9 8-3 16-14 5-8-12-12-4zM102 42l18 5 8 13-7 12-13 1-8-11zM91 98l14-7 13 8-4 17-12 19-11-8-5-17zM43 108l12-5 9 10-8 12-13-4z"/></svg></div><span class="ww-ping ww-ping-a"></span><span class="ww-ping ww-ping-b"></span></div><div class="ww-splash-title">WORLD<span>WATCH</span></div><p class="ww-splash-sub">THE WORLD. IN CONTEXT.</p><div class="ww-splash-loader"><div class="ww-loader-track"><i></i></div><span>INITIALISING INTELLIGENCE SYSTEMS</span></div><button class="ww-splash-skip" id="ww-splash-skip">SKIP INTRO ↗</button><div class="ww-splash-version">OPEN-SOURCE SITUATION MONITOR</div></section>';
+ let finished=false;const finish=()=>{if(finished)return;finished=true;clearTimeout(timer);render()};
+ const timer=setTimeout(finish,duration);
+ document.querySelector('#ww-splash-skip').onclick=finish;
+}
+launchScreen();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 loadNews();loadVideos();
 setInterval(()=>{if(document.visibilityState!=='visible')return;loadNews();loadVideos()},15*60*1000);
 setInterval(()=>{if(document.visibilityState!=='visible'||localStorage.getItem('ww-alert-nuclear')!=='true')return;loadNews()},3*60*1000);
