@@ -55,7 +55,7 @@ jobs:
               raise SystemExit('Signing config already exists; refusing to duplicate it')
           if 'android {' not in s:
               raise SystemExit('Could not find android block')
-          s = s.replace('android {', 'android {\\n' + block, 1)
+          s = s.replace('android {', 'android {' + chr(10) + block, 1)
           p.write_text(s)
           print('Configured debug signing to use the persistent cached keystore')
           PY
