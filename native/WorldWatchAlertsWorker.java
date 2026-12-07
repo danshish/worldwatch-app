@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class WorldWatchAlertsWorker extends Worker {
   private static final String TOPICS = "(?i)\\b(conflict|war|invasion|occupation|ceasefire|airstrike|air strike|missile|drone strike|shelling|battle|offensive|troops|military|nato|ukraine|russia|gaza|israel|palestin|hamas|hezbollah|iran|lebanon|syria|yemen|houthi|sudan|myanmar|taiwan|north korea|south china sea|terrorism|insurgency|militia|coup|geopolitic|sanction|defence|defense|weapons|nuclear threat|war crime|humanitarian crisis)\\b";
@@ -134,12 +136,27 @@ public class WorldWatchAlertsWorker extends Worker {
 
   private void post(Context c, int id, String title, String body) {
     if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+    recordHistory(c, title, body);
     NotificationManager manager = (NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
     if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(new NotificationChannel("worldwatch-alerts", "WORLDWATCH alerts", NotificationManager.IMPORTANCE_HIGH));
     NotificationCompat.Builder n = new NotificationCompat.Builder(c, "worldwatch-alerts")
       .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title).setContentText(body)
       .setStyle(new NotificationCompat.BigTextStyle().bigText(body)).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true);
     manager.notify(id, n.build());
+  }
+
+  private void recordHistory(Context c, String title, String body) {
+    try {
+      SharedPreferences prefs = c.getSharedPreferences("worldwatch-alerts", Context.MODE_PRIVATE);
+      JSONArray previous = new JSONArray(prefs.getString("alert-history", "[]"));
+      JSONArray next = new JSONArray();
+      JSONObject item = new JSONObject();
+      item.put("title", title); item.put("body", body);
+      item.put("time", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(new java.util.Date()));
+      next.put(item);
+      for (int i = 0; i < previous.length() && i < 29; i++) next.put(previous.getJSONObject(i));
+      prefs.edit().putString("alert-history", next.toString()).apply();
+    } catch (Exception ignored) { }
   }
 
   private String fetch(String address) throws Exception {
