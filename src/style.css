@@ -187,3 +187,21 @@ nav button.on{color:#72f3ff;text-shadow:0 0 14px #45e7f4aa;border-image:linear-g
 @keyframes ww-pulse{0%,100%{opacity:1;box-shadow:0 0 9px #50e5a8}50%{opacity:.45;box-shadow:0 0 2px #50e5a8}}
 @media(prefers-reduced-motion:no-preference){.logo{animation:ww-logo-glow 4s ease-in-out infinite alternate}.hero em{background-size:180% 100%;animation:ww-gradient 7s ease infinite}@keyframes ww-logo-glow{from{box-shadow:0 0 0 3px #45e7f410,0 0 14px #45e7f433}to{box-shadow:0 0 0 4px #45e7f41c,0 0 28px #45e7f477}}@keyframes ww-gradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}}
 @media(prefers-reduced-motion:reduce){.status:before,.logo,.hero em{animation:none!important}}
+
+
+/* WORLDWATCH release polish: readable alert controls and useful alert history */
+.notification-settings>label{align-items:flex-start;gap:14px;min-width:0}
+.notification-settings>label input{flex:0 0 18px;margin-top:3px}
+.nuclear-alert-copy{display:block;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.55}
+.nuclear-alert-copy b{display:block;line-height:1.5;margin:0 0 4px}
+.nuclear-alert-copy small{display:block;white-space:normal;line-height:1.6;letter-spacing:1px}
+.alert-history{margin-top:24px;padding-top:18px;border-top:1px solid #2b4054}
+.alert-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.alert-history-head h4{margin:5px 0 0;font-size:17px;color:#e8f4fb}
+.alert-history-head .secondary{margin:0;padding:9px 12px}
+.alert-history-list{display:grid;gap:8px}
+.alert-history-item{padding:12px;border:1px solid #2d465b;border-radius:9px;background:#0b1725;overflow-wrap:anywhere}
+.alert-history-item b{display:block;color:#dff7fb;font-size:12px;line-height:1.5}
+.alert-history-item p{margin:5px 0;color:#a9bbca;font-size:11px;line-height:1.55}
+.alert-history-item small{font:9px 'DM Mono';color:#72cbd8}
+@media(max-width:620px){.notification-settings{padding:17px}.nuclear-alert-copy small{letter-spacing:.6px}.alert-history-head{align-items:flex-start}}
