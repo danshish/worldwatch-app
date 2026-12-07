@@ -360,3 +360,5 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline-color:#8beaf0}
 .more-menu-grid button:active,.bottom-nav .nav-item:active{transform:scale(.98)}
 @media(min-width:700px){.bottom-nav{left:50%;right:auto;width:min(680px,calc(100% - 32px));transform:translateX(-50%);border:1px solid rgba(98,226,238,.2);border-bottom:0;border-radius:16px 16px 0 0}.more-menu{bottom:calc(82px + env(safe-area-inset-bottom))}}
 @media(max-width:360px){.bottom-nav{padding-left:5px;padding-right:5px}.bottom-nav .nav-item{font-size:7px}.more-menu{left:8px;right:8px;padding:13px}.more-menu-grid{gap:6px}.more-menu-grid button{grid-template-columns:25px minmax(0,1fr) 9px;padding:8px 7px}.more-menu-grid button span{width:24px;height:24px}}
+
+.live-unread-badge{position:absolute;top:-5px;right:-10px;display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border:2px solid #091522;border-radius:20px;background:#ff596b;color:#fff;font:8px 'DM Mono';font-style:normal;line-height:1;box-shadow:0 0 12px #ff596b88}.bottom-nav .nav-icon{position:relative}.bottom-nav .nav-item.on .live-unread-badge{background:#ff6575;color:#fff}
