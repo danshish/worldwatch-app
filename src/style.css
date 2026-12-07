@@ -277,3 +277,20 @@ header{background:rgba(7,12,20,.94);border-bottom-color:rgba(98,226,238,.2)}
 .country-profile,.watchlist-panel{box-shadow:0 18px 42px #0004}
 button:focus-visible,a:focus-visible,select:focus-visible{outline-color:#8beaf0}
 @media(max-width:620px){.hero:before{right:0;opacity:.65}.live-dashboard{padding:15px}.live-metrics{gap:7px}.live-metrics article{padding:11px 9px}.live-metrics article small{font-size:7px;letter-spacing:.7px}.live-metrics article span{font-size:9px}.live-report{padding:13px 11px 13px 14px}.live-report b{font-size:12px}}
+
+
+/* WORLDWATCH V2.1 — Breaking centre and natural hazard monitor */
+.breaking-summary{margin:16px 0;padding:19px;border:1px solid #754458;border-left:3px solid #ff7188;border-radius:13px;background:radial-gradient(ellipse at 100% 0,#5d294255,transparent 50%),linear-gradient(135deg,#281a2a,#111e30);box-shadow:0 14px 34px #0005}
+.breaking-summary>small{font:9px 'DM Mono';letter-spacing:1.5px;color:#ff9aaa}
+.breaking-summary h3{margin:8px 0;color:#f3f8ff;font-size:21px}
+.breaking-summary p{color:#a9b8c8;font-size:12px;line-height:1.65}
+.breaking-summary button{margin-top:8px}
+.breaking-controls{display:flex;gap:7px;overflow-x:auto;padding:3px 0 14px;scrollbar-width:none}
+.breaking-controls button{flex:0 0 auto;margin:0;padding:10px 13px;font-size:9px}
+.breaking-controls button.active{border-color:#5de0ec;color:#83f2f7;box-shadow:0 0 0 1px #5de0ec55}
+.breaking-list,.hazard-list{display:grid;gap:10px}
+.hazard-summary{border-color:#3a7186;border-left-color:#63dce9;background:radial-gradient(ellipse at 100% 0,#1d526055,transparent 50%),linear-gradient(135deg,#122b3b,#101d2c)}
+.hazard-summary>small{color:#77e3ed}
+.hazard-card{border-left:2px solid #4bb9ca}
+.hazard-card h3{line-height:1.45}
+@media(max-width:620px){.breaking-summary{padding:16px}.breaking-summary h3{font-size:19px}.breaking-controls{margin-right:-4px}}
