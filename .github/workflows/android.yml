@@ -39,9 +39,10 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path('android/app/build.gradle')
           s = p.read_text()
-          app_id_pattern = r'applicationId\\s+"com\\.worldwatch\\.app"'
+          app_id_pattern = r'applicationId\s+"com\.worldwatch\.app"'
           s, app_id_count = re.subn(app_id_pattern, 'applicationId "com.worldwatch.app.v2"', s, count=1)
           if app_id_count != 1:
               raise SystemExit('Could not find the original applicationId to create the side-by-side V2 app')
