@@ -4,6 +4,8 @@ const app=document.querySelector('#app'),tabs=[['home','HOME'],['map','GLOBAL MA
 const places=[['Ukraine',48.38,31.16,'CONFLICT','Ongoing war; follow verified reporting and official travel advice.'],['Gaza / Israel',31.5,34.8,'CONFLICT','Ongoing conflict and humanitarian emergency.'],['Sudan',15.5,32.5,'CONFLICT','Armed conflict and severe humanitarian needs.'],['Myanmar',21.9,95.9,'UNREST','Continuing armed conflict and instability.'],['Korean Peninsula',38.2,127.2,'TENSION','Long-running military and diplomatic tensions.'],['Taiwan Strait',24,120.4,'TENSION','Cross-strait tensions; exercises do not alone indicate imminent war.']];
 let page='home',map,mapLayer,activeMapFilter='all',news=[],videos=[],videosLoading=false,activeRegion='all',showSaved=false,lastNewsUpdate='',breakingOnly=false,newsFeedStatus='',videoFeedStatus='';const checklist=['Drinking water and non-perishable food','Essential medicines and first-aid kit','Torch, batteries and power bank','Battery or wind-up radio','Written emergency contacts','Family meeting point and contact plan','Copies of important documents','Pet supplies and basic hygiene items'];
 const saved=()=>JSON.parse(localStorage.getItem('ww-checks')||'[]');
+try{news=JSON.parse(localStorage.getItem('ww-cached-news')||'[]');lastNewsUpdate=localStorage.getItem('ww-news-last-updated')||'';newsFeedStatus=localStorage.getItem('ww-news-feed-status')||'';}catch{news=[]}
+try{videos=JSON.parse(localStorage.getItem('ww-cached-videos')||'[]');videoFeedStatus=localStorage.getItem('ww-video-feed-status')||'';}catch{videos=[]}
 function shell(content){window.scrollTo(0,0);app.innerHTML='<header><div class="logo"><img src="/worldwatch-icon.svg" alt="WORLDWATCH globe radar logo"></div><div class="brand"><b>WORLDWATCH</b><small>GLOBAL SITUATION AWARENESS</small></div><span class="status">● INTELLIGENCE MONITOR</span></header>'+content+'<nav>'+tabs.map(([id,t])=>'<button data-page="'+id+'" class="'+(page===id?'on':'')+'">'+t+'</button>').join('')+'</nav><footer>INFORMATION TOOL ONLY · NOT AN OFFICIAL GOVERNMENT OR MILITARY SERVICE. Verify urgent information with local authorities.</footer>';app.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()})}
 function notificationSettings(){
 const n=localStorage.getItem('ww-alert-news')==='true',v=localStorage.getItem('ww-alert-videos')==='true',nuclear=localStorage.getItem('ww-alert-nuclear')==='true';
@@ -104,18 +106,20 @@ async function loadNews(){
   };
   const results=await Promise.allSettled(feeds.map(getFeed));
   const conflictPattern=/\b(conflict|war|warfare|invasion|occupation|ceasefire|peace talks|airstrike|air strike|missile|drone strike|shelling|frontline|front line|battle|offensive|troops|military|armed forces|army|navy|air force|nato|ukraine|russia|gaza|israel|palestine|palestinian|hamas|hezbollah|iran|lebanon|syria|yemen|houthi|sudan|myanmar|taiwan|north korea|south china sea|terrorism|insurgency|rebel|militia|coup|geopolitic|sanction|defence|defense|security crisis|weapons|arms deal|nuclear threat|hostage|war crime|humanitarian crisis)\b/i;
-  const successfulFeeds=results.filter(r=>r.status==='fulfilled').length;newsFeedStatus=successfulFeeds+' of '+feeds.length+' sources connected';const items=results.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).filter(item=>conflictPattern.test(item.title));
+  const successfulFeeds=results.filter(r=>r.status==='fulfilled').length;newsFeedStatus=successfulFeeds+' of '+feeds.length+' sources connected';localStorage.setItem('ww-news-feed-status',newsFeedStatus);const items=results.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).filter(item=>conflictPattern.test(item.title));
   const unique=[...new Map(items.map(item=>[item.url,item])).values()];
   if(!unique.length){
    const cached=localStorage.getItem('ww-cached-news');if(cached){try{const previousItems=JSON.parse(cached);if(previousItems.length){news=previousItems;lastNewsUpdate='Cached reports';newsFeedStatus='Live feeds unavailable · showing saved results';render();return;}}catch{}}
    const errors=results.filter(r=>r.status==='rejected').map(r=>r.reason?.message||'Feed unavailable');
    throw new Error(errors.length?errors.join(' · '):'No conflict-related reports were returned by the news feeds.');
   }
-  const previous=localStorage.getItem('ww-known-news');if(previous!==null){const known=new Set(JSON.parse(previous));notifyNewItems(unique.filter(item=>!known.has(item.url)),'news');}notifyNuclearLaunchReports(unique);localStorage.setItem('ww-known-news',JSON.stringify(unique.map(item=>item.url).slice(0,100)));news=unique.slice(0,30);localStorage.setItem('ww-cached-news',JSON.stringify(news));lastNewsUpdate=new Date().toLocaleString();render();
+  const previous=localStorage.getItem('ww-known-news');if(previous!==null){const known=new Set(JSON.parse(previous));notifyNewItems(unique.filter(item=>!known.has(item.url)),'news');}notifyNuclearLaunchReports(unique);localStorage.setItem('ww-known-news',JSON.stringify(unique.map(item=>item.url).slice(0,100)));news=unique.slice(0,30);localStorage.setItem('ww-cached-news',JSON.stringify(news));lastNewsUpdate=new Date().toLocaleString();localStorage.setItem('ww-news-last-updated',lastNewsUpdate);render();
  }catch(error){
   const current=document.querySelector('#news');
   const detail=error.message||String(error);
-  if(current)current.innerHTML='<div class="empty"><b>News connection failed.</b><br>'+esc(detail)+'<br><br>Tap REFRESH REPORTS to try again.</div>';
+  if(!news.length){try{news=JSON.parse(localStorage.getItem('ww-cached-news')||'[]')}catch{}}
+  if(news.length){newsFeedStatus='Live feeds unavailable · showing saved reports';if(current)current.innerHTML='<div class="empty"><b>Showing saved reports.</b><br>Live refresh failed: '+esc(detail)+'<br>'+(lastNewsUpdate?'Last successful update: '+esc(lastNewsUpdate):'Saved reports may be out of date')+'</div>'+renderNewsCards();}
+  else if(current)current.innerHTML='<div class="empty"><b>News connection failed.</b><br>'+esc(detail)+'<br><br>Tap REFRESH REPORTS to try again.</div>';
  }finally{
   const b=document.querySelector('#refresh');if(b){b.disabled=false;b.textContent='↻ REFRESH REPORTS'}
  }
@@ -161,12 +165,12 @@ async function loadVideos(){
    }).filter(v=>v.title&&v.videoId&&url(v.url)!=='#');
   };
   const results=await Promise.allSettled(feeds.map(getFeed));
-  const successfulFeeds=results.filter(r=>r.status==='fulfilled').length;videoFeedStatus=successfulFeeds+' of '+feeds.length+' video sources connected';const all=results.filter(r=>r.status==='fulfilled').flatMap(r=>r.value);
+  const successfulFeeds=results.filter(r=>r.status==='fulfilled').length;videoFeedStatus=successfulFeeds+' of '+feeds.length+' video sources connected';localStorage.setItem('ww-video-feed-status',videoFeedStatus);const all=results.filter(r=>r.status==='fulfilled').flatMap(r=>r.value);
   const relevant=all.filter(v=>/\b(conflict|war|warfare|invasion|occupation|ceasefire|peace talks|airstrike|air strike|missile|drone strike|shelling|frontline|front line|battle|offensive|troops|military|armed forces|army|navy|air force|nato|ukraine|russia|gaza|israel|palestine|palestinian|hamas|hezbollah|iran|lebanon|syria|yemen|houthi|sudan|myanmar|taiwan|north korea|south china sea|terrorism|insurgency|rebel|militia|coup|geopolitic|sanction|defence|defense|security crisis|weapons|arms deal|nuclear threat|hostage|war crime|humanitarian crisis)\b/i.test(v.title));
   const nextVideos=[...new Map(relevant.map(v=>[v.videoId,v])).values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,18);const previous=localStorage.getItem('ww-known-videos');if(previous!==null){const known=new Set(JSON.parse(previous));notifyNewItems(nextVideos.filter(item=>!known.has(item.videoId)),'videos');}localStorage.setItem('ww-known-videos',JSON.stringify(nextVideos.map(item=>item.videoId).slice(0,100)));videos=nextVideos;
   localStorage.setItem('ww-cached-videos',JSON.stringify(videos));const current=document.querySelector('#videos');if(current)current.innerHTML=videos.length?videoCards():'<div class="empty">No recent conflict-related videos were returned. Try again later.</div>';
  }catch(error){
-  const current=document.querySelector('#videos');if(!videos.length){try{videos=JSON.parse(localStorage.getItem('ww-cached-videos')||'[]')}catch{}}videoFeedStatus='Live video feed unavailable · '+(videos.length?'showing saved results':'no cached results');if(current)current.innerHTML=videos.length?videoCards():'<div class="empty"><b>Video feed unavailable.</b><br>'+esc(error.message||String(error))+'<br><br>Try REFRESH VIDEOS again later.</div>';
+  const current=document.querySelector('#videos');if(!videos.length){try{videos=JSON.parse(localStorage.getItem('ww-cached-videos')||'[]')}catch{}}videoFeedStatus='Live video feed unavailable · '+(videos.length?'showing saved results':'no cached results');localStorage.setItem('ww-video-feed-status',videoFeedStatus);if(current)current.innerHTML=videos.length?videoCards():'<div class="empty"><b>Video feed unavailable.</b><br>'+esc(error.message||String(error))+'<br><br>Try REFRESH VIDEOS again later.</div>';
  }finally{
   videosLoading=false;
   const b=document.querySelector('#refresh-videos');if(b){b.disabled=false;b.textContent='↻ REFRESH VIDEOS'}
