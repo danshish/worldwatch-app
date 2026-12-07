@@ -89,7 +89,7 @@ public class BroadcastViewerActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (customView != null) { webView.getWebChromeClient().onHideCustomView(); return; }
+        if (customView != null) { ((ViewGroup) customView.getParent()).removeView(customView); customView = null; root.setVisibility(View.VISIBLE); if (customViewCallback != null) customViewCallback.onCustomViewHidden(); return; }
         if (webView != null && webView.canGoBack()) { webView.goBack(); return; }
         super.onBackPressed();
     }
