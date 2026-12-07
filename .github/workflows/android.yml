@@ -33,7 +33,7 @@ jobs:
           gradle = Path('android/app/build.gradle')
           text = gradle.read_text()
           version_code = os.environ['GITHUB_RUN_NUMBER']
-          updated, count = re.subn(r'versionCode\\s+\\d+', 'versionCode ' + version_code, text, count=1)
+          updated, count = re.subn(r'versionCode\s+\d+', 'versionCode ' + version_code, text, count=1)
           if count != 1:
               raise SystemExit('Could not find the Android versionCode in generated build.gradle')
           gradle.write_text(updated)
