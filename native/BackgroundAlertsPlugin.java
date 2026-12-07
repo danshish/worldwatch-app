@@ -17,6 +17,34 @@ import org.json.JSONArray;
 @CapacitorPlugin(name = "BackgroundAlerts")
 public class BackgroundAlertsPlugin extends Plugin {
   @PluginMethod
+  public void getAlertHistory(PluginCall call) {
+    SharedPreferences prefs = getContext().getSharedPreferences("worldwatch-alerts", Context.MODE_PRIVATE);
+    JSObject result = new JSObject();
+    result.put("history", prefs.getString("alert-history", "[]"));
+    call.resolve(result);
+  }
+
+  @PluginMethod
+  public void recordAlert(PluginCall call) {
+    String title = call.getString("title", "WORLDWATCH alert");
+    String body = call.getString("body", "");
+    SharedPreferences prefs = getContext().getSharedPreferences("worldwatch-alerts", Context.MODE_PRIVATE);
+    try {
+      JSONArray previous = new JSONArray(prefs.getString("alert-history", "[]"));
+      JSONArray next = new JSONArray();
+      org.json.JSONObject item = new org.json.JSONObject();
+      item.put("title", title); item.put("body", body);
+      item.put("time", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(new java.util.Date()));
+      next.put(item);
+      for (int i = 0; i < previous.length() && i < 29; i++) next.put(previous.getJSONObject(i));
+      prefs.edit().putString("alert-history", next.toString()).apply();
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("Could not record alert", e);
+    }
+  }
+
+  @PluginMethod
   public void configureAlerts(PluginCall call) {
     boolean news = call.getBoolean("news", false);
     boolean videos = call.getBoolean("videos", false);
