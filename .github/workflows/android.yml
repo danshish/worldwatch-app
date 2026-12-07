@@ -25,6 +25,20 @@ jobs:
       - run: npm install
       - run: npm run build
       - run: npx cap add android
+      - name: Set an increasing Android version code for in-place updates
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          gradle = Path('android/app/build.gradle')
+          text = gradle.read_text()
+          version_code = os.environ['GITHUB_RUN_NUMBER']
+          updated, count = re.subn(r'versionCode\\s+\\d+', 'versionCode ' + version_code, text, count=1)
+          if count != 1:
+              raise SystemExit('Could not find the Android versionCode in generated build.gradle')
+          gradle.write_text(updated)
+          print('Android versionCode set to', version_code)
+          PY
       - name: Install native background alert worker
         run: |
           mkdir -p android/app/src/main/java/com/worldwatch/app
