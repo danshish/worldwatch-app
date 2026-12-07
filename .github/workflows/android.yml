@@ -28,6 +28,10 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: worldwatch-android-debug-signing-key-v1
+      - name: Verify restored Android signing key
+        run: |
+          test -f ~/.android/debug.keystore
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -E 'SHA256:|Valid from:'
       - run: npm install
       - run: npm run build
       - run: npx cap add android
