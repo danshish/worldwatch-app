@@ -18,7 +18,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
-    if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Origin not allowed." }, 403, origin);
+    if (origin && !ALLOWED_ORIGINS.includes(origin)) return reply({ error: "Origin not allowed." }, 403, origin);
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
       return reply({ ok: true, service: "WORLDWATCH AI proxy", configured: Boolean(env.OPENAI_API_KEY) }, 200, origin);
@@ -62,7 +62,7 @@ export default {
         .flatMap(x => x.content || []).filter(x => x.type === "output_text")
         .map(x => x.text).join("\n").trim();
       if (!output) return reply({ error: "The AI service returned no briefing text." }, 502, origin);
-      return reply({ analysis: output, model: result.model || env.OPENAI_MODEL || DEFAULT_MODEL, generated_at: new Date().toISOString(), reports_used: safeReports.length });
+      return reply({ analysis: output, model: result.model || env.OPENAI_MODEL || DEFAULT_MODEL, generated_at: new Date().toISOString(), reports_used: safeReports.length }, 200, origin);
     } catch (error) {
       return reply({ error: "Could not reach the AI service. " + String(error.message || error).slice(0, 180) }, 502, origin);
     }
