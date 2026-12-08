@@ -1,6 +1,6 @@
 // WORLDWATCH AI analysis proxy for Cloudflare Workers.
 // Add OPENAI_API_KEY as a Worker secret. Never put it in the Android app.
-const ALLOWED_ORIGIN = "https://danshish.github.io";
+const ALLOWED_ORIGINS = ["https://danshish.github.io", "capacitor://localhost", "http://localhost", "https://localhost"];
 const DEFAULT_MODEL = "gpt-6.2-astra";
 const cors = () => ({
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
@@ -8,27 +8,27 @@ const cors = () => ({
   "Access-Control-Allow-Headers": "Content-Type",
   "Vary": "Origin"
 });
-function reply(data, status = 200) {
+function reply(data, status = 200, requestOrigin = "") {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": "no-store" }
+    headers: { ...cors(requestOrigin), "Content-Type": "application/json", "Cache-Control": "no-store" }
   });
 }
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors() });
-    if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Origin not allowed." }, 403);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
+    if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Origin not allowed." }, 403, origin);
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
-      return reply({ ok: true, service: "WORLDWATCH AI proxy", configured: Boolean(env.OPENAI_API_KEY) });
+      return reply({ ok: true, service: "WORLDWATCH AI proxy", configured: Boolean(env.OPENAI_API_KEY) }, 200, origin);
     }
-    if (request.method !== "POST" || url.pathname !== "/analyse") return reply({ error: "Not found." }, 404);
-    if (!env.OPENAI_API_KEY) return reply({ error: "Server is missing OPENAI_API_KEY. Add it as a Worker secret." }, 503);
+    if (request.method !== "POST" || url.pathname !== "/analyse") return reply({ error: "Not found." }, 404, origin);
+    if (!env.OPENAI_API_KEY) return reply({ error: "Server is missing OPENAI_API_KEY. Add it as a Worker secret." }, 503, origin);
     let body;
-    try { body = await request.json(); } catch { return reply({ error: "Request must contain valid JSON." }, 400); }
+    try { body = await request.json(); } catch { return reply({ error: "Request must contain valid JSON." }, 400, origin); }
     const reports = Array.isArray(body.reports) ? body.reports.slice(0, 30) : [];
-    if (!reports.length) return reply({ error: "No reports supplied. Refresh the news feeds first." }, 400);
+    if (!reports.length) return reply({ error: "No reports supplied. Refresh the news feeds first." }, 400, origin);
     const safeReports = reports.map((r, i) => ({
       id: i + 1,
       headline: String(r.title || "").slice(0, 300),
@@ -57,14 +57,14 @@ export default {
         })
       });
       const result = await response.json();
-      if (!response.ok) return reply({ error: result.error?.message || "OpenAI request failed.", request_id: response.headers.get("x-request-id") }, response.status >= 500 ? 502 : response.status);
+      if (!response.ok) return reply({ error: result.error?.message || "OpenAI request failed.", request_id: response.headers.get("x-request-id") }, response.status >= 500 ? 502 : response.status, origin);
       const output = (result.output || []).filter(x => x.type === "message")
         .flatMap(x => x.content || []).filter(x => x.type === "output_text")
         .map(x => x.text).join("\n").trim();
-      if (!output) return reply({ error: "The AI service returned no briefing text." }, 502);
+      if (!output) return reply({ error: "The AI service returned no briefing text." }, 502, origin);
       return reply({ analysis: output, model: result.model || env.OPENAI_MODEL || DEFAULT_MODEL, generated_at: new Date().toISOString(), reports_used: safeReports.length });
     } catch (error) {
-      return reply({ error: "Could not reach the AI service. " + String(error.message || error).slice(0, 180) }, 502);
+      return reply({ error: "Could not reach the AI service. " + String(error.message || error).slice(0, 180) }, 502, origin);
     }
   }
 };
