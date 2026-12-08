@@ -2,8 +2,8 @@
 // Add OPENAI_API_KEY as a Worker secret. Never put it in the Android app.
 const ALLOWED_ORIGINS = ["https://danshish.github.io", "capacitor://localhost", "http://localhost", "https://localhost"];
 const DEFAULT_MODEL = "gpt-6.2-astra";
-const cors = () => ({
-  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+const cors = (origin) => ({
+  "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Vary": "Origin"
