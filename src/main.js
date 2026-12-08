@@ -19,7 +19,7 @@ return '<article class="notice notification-settings"><small>PERSONAL ALERTS</sm
 function bindAiConnectionSettings(){
  const input=document.querySelector('#ww-ai-endpoint'),save=document.querySelector('#ww-ai-save'),test=document.querySelector('#ww-ai-test'),status=document.querySelector('#ww-ai-connection-status');
  if(!input)return;
- const endpoint=()=>{try{const u=new URL(input.value.trim());return u.protocol==='https:'?u.origin+u.pathname.replace(/\\/$/,''):''}catch{return ''}};
+ const endpoint=()=>{try{const u=new URL(input.value.trim());return u.protocol==='https:'?u.origin+u.pathname.replace(/\/+$/,''):''}catch{return ''}};
  if(save)save.onclick=()=>{const value=endpoint();if(!value){if(status)status.textContent='Enter a valid HTTPS Worker URL.';return;}localStorage.setItem('ww-ai-endpoint',value);if(status)status.textContent='Worker URL saved on this device.';};
  if(test)test.onclick=async()=>{const value=endpoint();if(!value){if(status)status.textContent='Enter a valid HTTPS Worker URL first.';return;}if(status)status.textContent='Checking secure AI service…';try{const response=await fetch(value+'/health',{cache:'no-store'});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Health check failed.');localStorage.setItem('ww-ai-endpoint',value);if(status)status.textContent=data.configured?'Connected · API secret detected on server.':'Worker online, but OPENAI_API_KEY is not configured yet.';}catch(error){if(status)status.textContent='Connection failed: '+(error.message||String(error));}};
 }
